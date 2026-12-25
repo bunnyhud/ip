@@ -1,17 +1,19 @@
 # ROCKET VISUAL CLIENT
 
-Android companion app built with Kotlin.
+Android companion app built with Kotlin. Current version: **0.3.0**.
 
-## Version 0.2.0
-- Redesigned dark home screen.
-- Floating R button with drag-to-move support.
-- Overlay permission handoff resumes the overlay automatically after approval.
-- Foreground service notification keeps the user-enabled overlay service alive.
-- Local profile presets: Performance, Battery Saver, Potato UI and Standard.
-- Profiles are stored with SharedPreferences.
+## Features
+- Custom ROCKET launcher icon and dark control hub.
+- Floating R overlay with explicit Android overlay permission.
+- Eight sections: Floating, Visual, Effects, Logs, Stretch, Configs, Performance and Interface.
+- Local visual themes, interface effects, compact/minimal options and UI-only performance presets.
+- Manual session notes stored locally.
+- Layout preview ratios (4:3, 5:4, 16:9, 16:10, 18:9, 19.5:9, 20:9) and interface scale control.
+- Three local configuration slots for saving/loading settings.
+- Battery settings shortcut where supported.
 
 ## Scope and limitations
-The presets adjust the ROCKET companion interface only. ROCKET does not inject into games, read game memory, alter game assets, reveal hidden players, or promise higher FPS in third-party games. Use Android and device-manufacturer settings for system-level performance options.
+All visual presets, stretch ratios, effects and performance controls apply only to ROCKET's own interface or preview. The app does not inject into Standoff 2, read or alter game memory/assets, reveal hidden players, intercept gameplay events, or promise increased FPS in third-party games. Session logs are manual notes, not game telemetry.
 
 ## Build
-Open this repository in Android Studio with JDK 17 and Android SDK 35, sync Gradle, then build the app debug variant. GitHub Actions also builds the debug APK on pushes to `main` and stores it as a workflow artifact.
+Open in Android Studio with JDK 17 and Android SDK 35, sync Gradle, then build the debug variant. GitHub Actions builds the debug APK on pushes to `main` and stores it as a workflow artifact.
