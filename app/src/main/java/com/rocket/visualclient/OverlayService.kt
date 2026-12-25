@@ -57,7 +57,7 @@ class OverlayService : Service() {
         box.addView(button("Potato UI") { saveProfile("potato") })
         box.addView(button("Закрыть меню  ×") { removePanel() })
         panel = box
-        windowManager.addView(panel, layoutParams(280, WindowManager.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        windowManager.addView(box, layoutParams(280, WindowManager.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
 
     private fun text(value: String, size: Int, color: Int) = TextView(this).apply {
