@@ -170,10 +170,21 @@ class MainActivity : Activity() {
     }
     private fun label(value: String, size: Int, color: Int) = TextView(this).apply { text=value; textSize=size.toFloat(); setTextColor(color); setPadding(2,5,2,5) }
     private fun button(value: String, small: Boolean = false, action: () -> Unit) = Button(this).apply {
-        text=value; isAllCaps=false; textSize=if(small) 11f else 13f; setTextColor(Color.WHITE)
-        background=bg(if(small) Color.rgb(54,43,78) else Color.rgb(83,55,139), 15f, Color.rgb(112,82,164))
+        text = value
+        isAllCaps = false
+        textSize = if (small) 11f else 13f
+        setTextColor(Color.WHITE)
+        gravity = Gravity.CENTER
+        includeFontPadding = true
+        minHeight = if (small) 48 else 60
+        minimumHeight = if (small) 48 else 60
+        setPadding(16, 14, 16, 14)
+        maxLines = 2
+        background = bg(if (small) Color.rgb(54,43,78) else Color.rgb(83,55,139), 15f, Color.rgb(112,82,164))
         setOnClickListener { action() }
-        layoutParams=LinearLayout.LayoutParams(if(small) -2 else -1, if(small) 42 else 50).apply { setMargins(3,4,3,4) }
+        layoutParams = LinearLayout.LayoutParams(if (small) -2 else -1, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(3, 5, 3, 5)
+        }
     }
     private fun bg(color: Int, radius: Float, stroke: Int) = GradientDrawable().apply { setColor(color); cornerRadius=radius; setStroke(1,stroke) }
     private fun gap(h: Int) = View(this).apply { layoutParams=LinearLayout.LayoutParams(1,h) }
