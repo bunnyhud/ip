@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <application
+    <application\n        android:icon="@drawable/ic_rocket_logo"
         android:allowBackup="true"
         android:label="ROCKET VISUAL CLIENT"
         android:theme="@android:style/Theme.Material.NoActionBar"
