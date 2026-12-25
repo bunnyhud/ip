@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -38,8 +37,7 @@ class MainActivity : Activity() {
         content.addView(actionButton("СТАНДАРТНЫЙ ПРОФИЛЬ") { setProfile("standard") })
         content.addView(section("ВАЖНО"))
         content.addView(label("ROCKET не получает доступ к памяти игры, не показывает скрытых игроков и не обещает повысить FPS самой игры. Для системных игровых настроек используйте штатные параметры Android и производителя устройства.", 13, Color.LTGRAY))
-        val scroll = ScrollView(this).apply { addView(content) }
-        root.addView(scroll)
+        root.addView(ScrollView(this).apply { addView(content) })
         setContentView(root)
     }
 
@@ -47,8 +45,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         } else {
-            val service = Intent(this, OverlayService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service) else startService(service)
+            startService(Intent(this, OverlayService::class.java))
         }
     }
 
