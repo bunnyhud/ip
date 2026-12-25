@@ -3,68 +3,122 @@ package com.rocket.visualclient
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    private val purple = Color.rgb(153, 102, 255)
+    private val purple = Color.rgb(157, 105, 255)
+    private var waitingForOverlayPermission = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        render()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (waitingForOverlayPermission &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this))) {
+            waitingForOverlayPermission = false
+            launchOverlay()
+        }
+    }
+
+    private fun render() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 28, 22, 24)
-            setBackgroundColor(Color.rgb(15, 17, 26))
+            setPadding(20, 28, 20, 24)
+            setBackgroundColor(Color.rgb(12, 14, 23))
         }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(label("ROCKET VISUAL CLIENT", 25, Color.WHITE))
-        content.addView(label("Android companion • v0.1.0", 14, Color.LTGRAY))
-        content.addView(section("OVERLAY"))
-        content.addView(label("Плавающее меню работает отдельно от игры и не вмешивается в её данные.", 14, Color.LTGRAY))
-        content.addView(actionButton("РАЗРЕШИТЬ ОТОБРАЖЕНИЕ ПОВЕРХ ОКОН") { requestOverlayOrStart() })
-        content.addView(actionButton("ЗАПУСТИТЬ ПЛАВАЮЩЕЕ МЕНЮ") { requestOverlayOrStart() })
-        content.addView(section("FPS BOOST — ANDROID-ПОМОЩНИК"))
-        content.addView(label("Профили оптимизируют только интерфейс ROCKET. Они не меняют графику или FPS сторонней игры.", 14, Color.LTGRAY))
-        content.addView(actionButton("РЕЖИМ PERFORMANCE") { setProfile("performance") })
-        content.addView(actionButton("РЕЖИМ BATTERY SAVER") { setProfile("battery") })
-        content.addView(actionButton("РЕЖИМ POTATO UI") { setProfile("potato") })
-        content.addView(actionButton("СТАНДАРТНЫЙ ПРОФИЛЬ") { setProfile("standard") })
-        content.addView(section("ВАЖНО"))
-        content.addView(label("ROCKET не получает доступ к памяти игры, не показывает скрытых игроков и не обещает повысить FPS самой игры. Для системных игровых настроек используйте штатные параметры Android и производителя устройства.", 13, Color.LTGRAY))
+        content.addView(text("ROCKET", 30, Color.WHITE))
+        content.addView(text("VISUAL CLIENT  /  ANDROID COMPANION", 11, purple))
+        content.addView(text("Версия 0.2.0 • floating control", 13, Color.LTGRAY))
+        content.addView(space(20))
+        content.addView(card("FLOATING OVERLAY",
+            "Плавающая кнопка R. Её можно перемещать по экрану; меню открывается одним нажатием."))
+        content.addView(actionButton("РАЗРЕШИТЬ И ЗАПУСТИТЬ OVERLAY") {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                waitingForOverlayPermission = true
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")))
+            } else {
+                launchOverlay()
+            }
+        })
+        content.addView(space(16))
+        content.addView(card("FPS HELPER",
+            "Локальные профили оформления ROCKET: Performance, Battery Saver, Potato UI и Standard."))
+        content.addView(actionButton("PERFORMANCE") { saveProfile("performance") })
+        content.addView(actionButton("BATTERY SAVER") { saveProfile("battery") })
+        content.addView(actionButton("POTATO UI") { saveProfile("potato") })
+        content.addView(actionButton("STANDARD") { saveProfile("standard") })
+        content.addView(space(16))
+        content.addView(card("SCOPE & SAFETY",
+            "ROCKET не внедряется в игры, не читает игровые данные и не меняет игровые текстуры или FPS. Профили меняют только собственный интерфейс приложения."))
         root.addView(ScrollView(this).apply { addView(content) })
         setContentView(root)
     }
 
-    private fun requestOverlayOrStart() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-        } else {
-            startService(Intent(this, OverlayService::class.java))
+    private fun launchOverlay() {
+        val intent = Intent(this, OverlayService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent)
+        else startService(intent)
+    }
+
+    private fun saveProfile(profile: String) {
+        getSharedPreferences("rocket_settings", MODE_PRIVATE).edit()
+            .putString("profile", profile).apply()
+        android.widget.Toast.makeText(this, "Профиль $profile сохранён",
+            android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun card(title: String, description: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(16, 14, 16, 14)
+        background = GradientDrawable().apply {
+            setColor(Color.rgb(25, 27, 41))
+            cornerRadius = 22f
+            setStroke(1, Color.rgb(53, 47, 76))
+        }
+        addView(text(title, 15, purple))
+        addView(text(description, 13, Color.LTGRAY))
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
+    }
+
+    private fun text(value: String, size: Int, color: Int) = TextView(this).apply {
+        text = value
+        textSize = size.toFloat()
+        setTextColor(color)
+        gravity = Gravity.START
+        setPadding(0, 4, 0, 4)
+    }
+
+    private fun actionButton(value: String, action: () -> Unit) = Button(this).apply {
+        text = value
+        isAllCaps = false
+        textSize = 13f
+        setTextColor(Color.WHITE)
+        background = GradientDrawable().apply {
+            setColor(Color.rgb(91, 57, 155))
+            cornerRadius = 16f
+        }
+        setOnClickListener { action() }
+        layoutParams = LinearLayout.LayoutParams(-1, 52).apply {
+            topMargin = 5
+            bottomMargin = 5
         }
     }
 
-    private fun setProfile(profile: String) {
-        getSharedPreferences("rocket_settings", MODE_PRIVATE).edit().putString("profile", profile).apply()
-        val title = mapOf("performance" to "Performance", "battery" to "Battery Saver",
-            "potato" to "Potato UI", "standard" to "Standard")[profile]
-        android.widget.Toast.makeText(this, "Профиль $title сохранён", android.widget.Toast.LENGTH_SHORT).show()
-    }
-
-    private fun label(text: String, size: Int, color: Int) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(color); setPadding(0, 5, 0, 5)
-    }
-    private fun section(text: String) = TextView(this).apply {
-        this.text = text; textSize = 17f; setTextColor(purple); setPadding(0, 12, 0, 7)
-    }
-    private fun actionButton(text: String, action: () -> Unit) = Button(this).apply {
-        this.text = text; isAllCaps = false; setTextColor(Color.WHITE)
-        setBackgroundColor(Color.rgb(76, 48, 132)); setOnClickListener { action() }
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 6, 0, 6) }
+    private fun space(height: Int) = TextView(this).apply {
+        layoutParams = LinearLayout.LayoutParams(1, height)
     }
 }
