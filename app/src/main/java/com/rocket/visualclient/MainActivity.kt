@@ -91,7 +91,7 @@ class MainActivity : Activity() {
                     val value = entry.text.toString().trim()
                     if (value.isNotEmpty()) { val old = prefs.getString("notes", "") ?: ""; prefs.edit().putString("notes", (old + "\n• " + value).trim()).apply(); entry.setText(""); renderTab(); toast("Заметка сохранена") }
                 })
-                body.addView(card("СОХРАНЁННЫЕ ЗАПИСИ", prefs.getString("notes", "Пока нет заметок.") ?: ""))
+                card("СОХРАНЁННЫЕ ЗАПИСИ", prefs.getString("notes", "Пока нет заметок.") ?: "")
                 body.addView(button("ОЧИСТИТЬ ЖУРНАЛ") { prefs.edit().remove("notes").apply(); renderTab() })
             }
             "Stretch" -> {
