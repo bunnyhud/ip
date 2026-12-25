@@ -134,11 +134,15 @@ class OverlayService : Service() {
             removePanel()
             return
         }
+        val profile = getSharedPreferences("rocket_settings", MODE_PRIVATE)
+            .getString("profile", "standard") ?: "standard"
+        val compact = profile == "potato" || profile == "battery"
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
-            background = rounded(Color.rgb(20, 22, 34), 24f)
-            elevation = 16f
+            setPadding(if (compact) 12 else 18, if (compact) 10 else 16,
+                if (compact) 12 else 18, if (compact) 10 else 16)
+            background = rounded(Color.rgb(20, 22, 34), if (compact) 14f else 24f)
+            elevation = if (profile == "performance") 0f else 16f
         }
         val title = TextView(this).apply {
             text = "ROCKET  /  CONTROL"
@@ -147,8 +151,6 @@ class OverlayService : Service() {
             setPadding(0, 0, 0, 10)
         }
         box.addView(title)
-        val profile = getSharedPreferences("rocket_settings", MODE_PRIVATE)
-            .getString("profile", "standard") ?: "standard"
         box.addView(info("FPS HELPER  •  $profile"))
         box.addView(info("Профили настраивают только интерфейс ROCKET."))
         box.addView(menuButton("PERFORMANCE") { saveProfile("performance") })
@@ -156,6 +158,7 @@ class OverlayService : Service() {
         box.addView(menuButton("POTATO UI") { saveProfile("potato") })
         box.addView(menuButton("STANDARD") { saveProfile("standard") })
         box.addView(menuButton("ЗАКРЫТЬ МЕНЮ  ×") { removePanel() })
+        box.addView(menuButton("ВЫКЛЮЧИТЬ ROCKET") { stopSelf() })
         panel = box
         windowManager.addView(
             box,
@@ -165,7 +168,8 @@ class OverlayService : Service() {
 
     private fun info(value: String) = TextView(this).apply {
         text = value
-        textSize = 12f
+        textSize = if (getSharedPreferences("rocket_settings", MODE_PRIVATE)
+            .getString("profile", "standard") in listOf("potato", "battery")) 11f else 12f
         setTextColor(Color.LTGRAY)
         setPadding(0, 5, 0, 7)
     }
@@ -177,8 +181,10 @@ class OverlayService : Service() {
         background = rounded(Color.rgb(75, 48, 132), 16f)
         setPadding(8, 4, 8, 4)
         setOnClickListener { action() }
-        layoutParams = LinearLayout.LayoutParams(-1, 48).apply {
-            setMargins(0, 5, 0, 5)
+        val compact = getSharedPreferences("rocket_settings", MODE_PRIVATE)
+            .getString("profile", "standard") in listOf("potato", "battery")
+        layoutParams = LinearLayout.LayoutParams(-1, if (compact) 40 else 48).apply {
+            setMargins(0, if (compact) 3 else 5, 0, if (compact) 3 else 5)
         }
     }
 
