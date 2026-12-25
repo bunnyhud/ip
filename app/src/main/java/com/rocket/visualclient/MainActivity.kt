@@ -145,7 +145,18 @@ class MainActivity : Activity() {
     }
     private fun loadConfig(slot: Int) {
         val raw = prefs.getString("cfg_$slot", null) ?: run { toast("Слот пуст"); return }
-        raw.split("|").forEach { part -> val pair = part.split("=", limit=2); if (pair.size == 2 && pair[1].isNotEmpty()) prefs.edit().putString(pair[0], pair[1]).apply() }
+        raw.split("|").forEach { part ->
+            val pair = part.split("=", limit=2)
+            if (pair.size == 2 && pair[1].isNotEmpty()) {
+                val key = pair[0]; val value = pair[1]; val edit = prefs.edit()
+                when {
+                    key in listOf("compact_panel","bubble_label","glow","transitions","compact_cards","tap_effect","active_glow","open_animation","ui_sound","reduce_motion","low_detail","compact_mode","status_hint","large_buttons","minimal_ui") -> edit.putBoolean(key, value.toBoolean())
+                    key == "ui_scale" -> edit.putInt(key, value.toIntOrNull() ?: 100)
+                    else -> edit.putString(key, value)
+                }
+                edit.apply()
+            }
+        }
     }
     private fun toggle(title: String, key: String, default: Boolean) {
         val sw = Switch(this).apply { text = title; textSize = 14f; setTextColor(Color.WHITE); isChecked = prefs.getBoolean(key, default); setPadding(8,10,8,10)
